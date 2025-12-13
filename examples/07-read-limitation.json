@@ -1,0 +1,11 @@
+{
+  "network": {
+    "allowedDomains": [],
+    "deniedDomains": []
+  },
+  "filesystem": {
+    "denyRead": ["/tmp/srt-demo-protected.hypothetical"],
+    "allowWrite": [],
+    "denyWrite": []
+  }
+}

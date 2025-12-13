@@ -4,7 +4,7 @@
     "deniedDomains": []
   },
   "filesystem": {
-    "denyRead": ["~/.ssh", "~/.gnupg"],
+    "denyRead": ["/tmp/srt-demo-secrets.hypothetical"],
     "allowWrite": [],
     "denyWrite": []
   }
