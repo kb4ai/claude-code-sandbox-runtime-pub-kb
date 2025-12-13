@@ -9,6 +9,7 @@ Documentation for installing, using, and maintaining the Anthropic Sandbox Runti
 * [installation-arch-linux.md](installation-arch-linux.md) - Installation guide for Arch Linux
 * [cli-tools-overview.md](cli-tools-overview.md) - The `srt` command and how it differs from unrelated `srt-*` tools
 * [hello-world.md](hello-world.md) - Quick tests to verify your sandbox is working
+* **Interactive Demo**: Run `./srt-demo` for hands-on examples (see below)
 
 ### Usage
 
@@ -50,6 +51,28 @@ npm list -g @anthropic-ai/sandbox-runtime        # installed
 ### Configure
 
 Create `~/.srt-settings.json` or run `/sandbox` in Claude Code.
+
+## Interactive Demo
+
+Run `./srt-demo` for hands-on examples demonstrating sandbox features:
+
+```bash
+./srt-demo              # Run all examples interactively
+./srt-demo --all        # Run all without prompts
+./srt-demo --list       # List available examples
+./srt-demo 00-basic     # Run specific example
+```
+
+Examples included:
+
+| # | Example | Demonstrates |
+|---|---------|--------------|
+| 00 | basic | Simple command execution in sandbox |
+| 01 | network-blocked | Default: all network blocked |
+| 02 | network-allowed | Allowing specific domains |
+| 03 | filesystem-write | Write permissions (allowWrite) |
+| 04 | filesystem-deny | Read protection (denyRead) |
+| 05 | mandatory-deny | Auto-protected files (.bashrc, etc) |
 
 ## Key Points
 
