@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""
+srt-demo - Interactive Anthropic Sandbox Runtime demonstrations
+
+Usage:
+    ./srt-demo              Run all examples interactively
+    ./srt-demo --all        Run all examples without prompts
+    ./srt-demo --list       List available examples
+    ./srt-demo 00-basic     Run specific example(s)
+    ./srt-demo 00 02        Run by number prefix
+    ./srt-demo --help       Show this help
+"""
+
+import sys
+import subprocess
+from pathlib import Path
+
+EXAMPLES_DIR = Path(__file__).parent / "examples"
+LINE = "=" * 60
+SUBLINE = "-" * 60
+
+
+def find_examples() -> list[str]:
+    """Find example base names from NN-*.md files"""
+    if not EXAMPLES_DIR.exists():
+        return []
+    md_files = sorted(EXAMPLES_DIR.glob("[0-9][0-9]-*.md"))
+    return [f.stem for f in md_files]
+
+
+def match_examples(patterns: list[str], all_examples: list[str]) -> list[str]:
+    """Match patterns to example names (supports prefix matching)"""
+    matched = []
+    for pattern in patterns:
+        for example in all_examples:
+            if example == pattern or example.startswith(pattern + "-") or example.startswith(pattern):
+                if example not in matched:
+                    matched.append(example)
+    return sorted(matched)
+
+
+def display_file(path: Path, header: str):
+    """Print file contents with header"""
+    print(f"\n{SUBLINE}")
+    print(header)
+    print(SUBLINE)
+    if path.exists():
+        print(path.read_text())
+    else:
+        print(f"(file not found: {path})")
+
+
+def run_example(name: str, index: int, total: int, interactive: bool) -> int:
+    """Run single example: show .md -> show runner.sh -> execute"""
+
+    print(f"\n{LINE}")
+    print(f"Example {index}/{total}: {name}")
+    print(LINE)
+
+    # 1. Show NN-topic.md description
+    md_file = EXAMPLES_DIR / f"{name}.md"
+    if md_file.exists():
+        display_file(md_file, f"examples/{name}.md")
+
+    # 2. Show NN-topic-runner.sh contents
+    runner = EXAMPLES_DIR / f"{name}-runner.sh"
+    if runner.exists():
+        display_file(runner, f"examples/{name}-runner.sh")
+    else:
+        print(f"\nERROR: Runner script not found: {runner}")
+        return 1
+
+    # 3. Prompt before execution (if interactive)
+    if interactive:
+        try:
+            input("\nPress Enter to execute (Ctrl+C to skip)...")
+        except KeyboardInterrupt:
+            print("\n(skipped)")
+            return 0
+
+    # 4. Execute runner.sh with bash (has set -x inside)
+    print(f"\n{LINE}")
+    print(f"Executing: {name}-runner.sh")
+    print(LINE)
+
+    result = subprocess.run(
+        ["bash", str(runner)],
+        cwd=EXAMPLES_DIR
+    )
+
+    status = "PASS" if result.returncode == 0 else f"FAIL (exit {result.returncode})"
+    print(f"\n[{status}] {name}")
+
+    return result.returncode
+
+
+def show_help():
+    """Show help message"""
+    print(__doc__)
+
+
+def show_list(examples: list[str]):
+    """List available examples"""
+    print("Available examples:\n")
+    for ex in examples:
+        md_file = EXAMPLES_DIR / f"{ex}.md"
+        # Try to get first line as description
+        desc = ""
+        if md_file.exists():
+            lines = md_file.read_text().strip().split("\n")
+            for line in lines:
+                if line.startswith("# "):
+                    desc = line[2:].strip()
+                    break
+        print(f"  {ex:<25} {desc}")
+    print(f"\nTotal: {len(examples)} examples")
+
+
+def main():
+    args = sys.argv[1:]
+
+    # Check examples directory exists
+    if not EXAMPLES_DIR.exists():
+        print(f"ERROR: Examples directory not found: {EXAMPLES_DIR}")
+        print("Please run this script from the anthropic-sandbox-runtime docs directory")
+        sys.exit(1)
+
+    all_examples = find_examples()
+
+    if not all_examples:
+        print("No examples found in examples/ directory")
+        sys.exit(1)
+
+    # Parse arguments
+    if "--help" in args or "-h" in args:
+        show_help()
+        sys.exit(0)
+
+    if "--list" in args:
+        show_list(all_examples)
+        sys.exit(0)
+
+    interactive = "--all" not in args
+
+    # Filter out flags
+    patterns = [a for a in args if not a.startswith("-")]
+
+    # Determine which examples to run
+    if patterns:
+        examples = match_examples(patterns, all_examples)
+        if not examples:
+            print(f"No examples matched: {patterns}")
+            print("Use --list to see available examples")
+            sys.exit(1)
+    else:
+        examples = all_examples
+
+    # Run examples
+    print(f"\nRunning {len(examples)} example(s)...\n")
+
+    failed = 0
+    for i, example in enumerate(examples, 1):
+        try:
+            exit_code = run_example(example, i, len(examples), interactive)
+            if exit_code != 0:
+                failed += 1
+
+            # Prompt between examples (if interactive and not last)
+            if interactive and i < len(examples):
+                try:
+                    input("\nPress Enter for next example (Ctrl+C to exit)...")
+                except KeyboardInterrupt:
+                    print("\n\nDemo interrupted.")
+                    break
+
+        except KeyboardInterrupt:
+            print("\n\nDemo interrupted.")
+            break
+
+    # Summary
+    print(f"\n{LINE}")
+    print("Demo Complete")
+    print(LINE)
+    print(f"Total: {len(examples)}, Passed: {len(examples) - failed}, Failed: {failed}")
+
+    sys.exit(1 if failed > 0 else 0)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\n\nDemo interrupted by user.")
+        sys.exit(0)
