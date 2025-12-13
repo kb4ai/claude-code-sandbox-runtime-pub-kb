@@ -5,7 +5,7 @@
   },
   "filesystem": {
     "denyRead": [],
-    "allowWrite": ["/tmp"],
+    "allowWrite": ["/tmp/srt-demo-write/allowed"],
     "denyWrite": []
   }
 }

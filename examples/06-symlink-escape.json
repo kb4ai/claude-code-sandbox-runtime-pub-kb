@@ -4,8 +4,8 @@
     "deniedDomains": []
   },
   "filesystem": {
-    "denyRead": [],
-    "allowWrite": ["/tmp/srt-demo-allowed"],
+    "denyRead": ["/tmp/srt-demo-symlinks/secrets"],
+    "allowWrite": ["/tmp/srt-demo-symlinks/workspace"],
     "denyWrite": []
   }
 }

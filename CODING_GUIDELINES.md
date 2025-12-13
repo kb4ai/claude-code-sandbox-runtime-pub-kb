@@ -27,12 +27,88 @@ srt "cat ~/.gnupg.hypothetical.demo/example-key"
 * Copy sensitive file patterns to temp locations for demos
 * Clean up all temp files after each example
 
+### NEVER Allow Broad System Paths
+
+**CRITICAL**: Never configure `allowWrite` or `allowRead` to include broad system directories:
+
+**Bad** (overly broad):
+```json
+{
+  "allowWrite": ["/tmp"],           // Too broad - use specific subdir
+  "allowWrite": ["/proc"],          // Dangerous - process info exposure
+  "allowWrite": ["/etc"],           // Dangerous - system config
+  "allowWrite": ["/sys"],           // Dangerous - kernel interface
+  "allowWrite": ["/dev"],           // Dangerous - device access
+  "denyRead": []                    // Forgets many sensitive paths
+}
+```
+
+**Good** (restricted):
+```json
+{
+  "allowWrite": ["/tmp/srt-demo-mytest"],  // Specific subdirectory
+  "denyRead": [
+    "~/.ssh", "~/.gnupg", "~/.aws",        // Known sensitive dirs
+    "/etc/shadow", "/etc/passwd"
+  ]
+}
+```
+
+### Design Examples to Be Safe Even If Sandbox Fails
+
+**Key principle**: If the sandbox completely fails, the example should still cause no harm.
+
+* All "sensitive" test data should be fake data you create
+* Don't rely on the sandbox to protect real files
+* Structure: create fake secrets → test protection → cleanup
+* Even successful "escapes" only access your demo data
+
 ### Why This Matters
 
 1. **Sandbox bugs exist** - srt is beta software
 2. **Config errors happen** - user might have wrong settings
 3. **Demo accidents** - copy-pasting commands without understanding
 4. **Defense in depth** - even if sandbox fails, no real data at risk
+
+## Educational Structure
+
+### Show Both Success AND Failure in Each Example
+
+**Key principle**: Each example should demonstrate BOTH a successful operation AND a blocked operation, so learners see the contrast.
+
+**Bad** (only shows one outcome):
+```bash
+# Only shows blocked case - learner doesn't see what success looks like
+srt "cat /blocked/path"  # FAIL
+```
+
+**Good** (shows contrast):
+```bash
+# Test 1: This SHOULD succeed (path is allowed)
+srt "cat /tmp/srt-demo/allowed/file.txt"  # SUCCESS
+
+# Test 2: This SHOULD fail (path is NOT allowed)
+srt "cat /tmp/srt-demo/forbidden/secret.txt"  # BLOCKED
+```
+
+### Self-Contained Test Environments
+
+Create a complete test environment within each example:
+
+```
+/tmp/srt-demo-example/
+├── allowed/          <- config allows access here
+│   └── safe-file.txt
+├── forbidden/        <- config blocks access here
+│   └── secret.txt    (contains FAKE data)
+└── setup/            <- helper files if needed
+```
+
+Benefits:
+* Learner sees both outcomes in one example
+* All paths are under your control
+* Safe even if sandbox fails (only fake data at risk)
+* Easy cleanup: `rm -rf /tmp/srt-demo-example`
 
 ## Example Structure
 

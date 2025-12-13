@@ -1,19 +1,41 @@
-# Network Allowed for Specific Domains
+# Network Access Control
 
 ## What This Demonstrates
 
-How to allow network access to specific domains using `allowedDomains` in the config.
+How `allowedDomains` controls which network destinations the sandboxed process can reach.
 
-This shows the proper way to grant controlled network access.
+This example shows **both success and failure** cases:
+
+* Request to allowed domain → SUCCESS
+* Request to non-allowed domain → BLOCKED
 
 ## Expected Behavior
 
-* Request to `example.com` should SUCCEED (it's in allowedDomains)
-* The curl command should return HTML content
+Config: `allowedDomains: ["example.com"]`
+
+| Test | Domain | Expected Result |
+|------|--------|-----------------|
+| 1 | `example.com` | SUCCESS (in allowedDomains) |
+| 2 | `httpbin.org` | BLOCKED (not in allowedDomains) |
 
 ## Key Concepts
 
-* Add domains to `allowedDomains` array to allow access
+* Network uses an **allow-only** pattern
+* Empty `allowedDomains` = no network access at all (see example 01)
+* Add specific domains to grant access
 * Wildcards supported: `*.github.com` matches any subdomain
-* `deniedDomains` is checked first and takes precedence
-* Only allow domains you actually need (principle of least privilege)
+* `deniedDomains` takes precedence (checked first)
+
+## Security Best Practice
+
+**Bad** (too permissive):
+```json
+{ "allowedDomains": ["*"] }
+```
+
+**Good** (specific):
+```json
+{ "allowedDomains": ["api.github.com", "pypi.org"] }
+```
+
+Only allow domains you actually need (principle of least privilege).
