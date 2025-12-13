@@ -14,14 +14,22 @@ echo ""
 # Using Python to CLEARLY write from inside sandbox (not shell redirect)
 # This makes it unambiguous that the write happens inside the sandbox
 echo "Writing to $TESTFILE using Python inside sandbox..."
-srt --settings "$CONFIG" "python3 -c \"
+
+# Create Python script in temp file to avoid quoting issues
+PYSCRIPT=$(mktemp)
+cat > "$PYSCRIPT" << 'PYEOF'
 import datetime
-with open('$TESTFILE', 'w') as f:
-    f.write('Hello from sandbox!\\n')
-    f.write('Written at: ' + str(datetime.datetime.now()) + '\\n')
-    f.write('This file was created by Python running INSIDE the sandbox.\\n')
+import sys
+testfile = sys.argv[1]
+with open(testfile, 'w') as f:
+    f.write('Hello from sandbox\n')
+    f.write('Written at: ' + str(datetime.datetime.now()) + '\n')
+    f.write('This file was created by Python running INSIDE the sandbox.\n')
 print('File written successfully inside sandbox')
-\""
+PYEOF
+
+srt --settings "$CONFIG" "python3 $PYSCRIPT $TESTFILE"
+rm -f "$PYSCRIPT"
 
 echo ""
 echo "Verifying file contents (using head -v to show path):"

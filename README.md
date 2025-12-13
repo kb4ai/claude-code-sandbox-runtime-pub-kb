@@ -73,6 +73,8 @@ Examples included:
 | 03 | filesystem-write | Write permissions (allowWrite) |
 | 04 | filesystem-deny | Read protection (denyRead) |
 | 05 | mandatory-deny | Auto-protected files (.bashrc, etc) |
+| 06 | symlink-escape | Symlink attack testing |
+| 07 | read-limitation | Deny-only pattern security warning |
 
 ## Key Points
 
