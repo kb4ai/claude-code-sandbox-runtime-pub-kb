@@ -1,6 +1,6 @@
 # Anthropic Sandbox Runtime Knowledge Base
 
-Documentation for installing, using, and maintaining the Anthropic Sandbox Runtime (`srt`) on Linux.
+Documentation for [Anthropic Sandbox Runtime](https://github.com/anthropic-experimental/sandbox-runtime) (`srt`) - a containerized environment for safely executing commands, used by Claude Code on **Linux** and **macOS**.
 
 ## Contents
 
